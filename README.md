@@ -14,7 +14,13 @@ fastlane add_plugin datadog
 
 ## About datadog
 
-Datadog plugin helps you uploading dSYM files to Datadog in order to symbolicate crash reports.
+Datadog plugin provides two actions:
+
+- `upload_symbols_to_datadog` uploads dSYM files to Datadog in order to symbolicate crash reports.
+- `upload_application_to_datadog` uploads a new version of a mobile application to Datadog Synthetics, for [Mobile App Tests](https://docs.datadoghq.com/mobile_app_testing/mobile_app_tests/).
+
+### upload_symbols_to_datadog
+
 
 If you are sending crashes to Datadog, they will appear without symbol names. You also need to provide dSYM files to symbolicate your crash reports.
 
@@ -55,6 +61,25 @@ lane :upload_dsym_with_download_dsyms do |options|
   upload_symbols_to_datadog(
     api_key: "datadog-api-key",
     site: 'datadoghq.eu'
+  )
+end
+```
+
+### upload_application_to_datadog
+
+Uploads an `.ipa` or `.apk` as a new version of a mobile application that already exists in Datadog. When used after `build_app` (gym) or `gradle`, no need to specify the `file_path` parameter.
+
+This action needs both an API key and an application key. Pass them with `api_key` and `app_key`, or set the `DATADOG_API_KEY` and `DATADOG_APP_KEY` environment variables. It is a wrapper around the `synthetics upload-application` command of `datadog-ci`; see the [`datadog-ci` Synthetics documentation](https://github.com/DataDog/datadog-ci/tree/master/packages/plugin-synthetics#upload-application-command) for more info.
+
+```ruby
+lane :upload_to_synthetics do
+  build_app(scheme: "MyApp")
+  upload_application_to_datadog(
+    api_key: "datadog-api-key",
+    app_key: "datadog-app-key",
+    mobile_application_id: "123-123-123",
+    version_name: "1.2.0 (42)", # must be unique
+    latest: true # tests that run on the latest version use this one next
   )
 end
 ```

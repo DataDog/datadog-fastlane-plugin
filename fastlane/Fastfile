@@ -29,3 +29,15 @@ lane :upload_dsym_with_download_dsyms do |options|
     throw_errors: options[:throw_errors]
   )
 end
+
+# upload a new application version for Synthetics Mobile App Tests
+lane :upload_application do |options|
+  upload_application_to_datadog(
+    api_key: "datadog-api-key",
+    app_key: "datadog-app-key",
+    mobile_application_id: "123-123-123",
+    file_path: options[:file_path], # defaults to the output of build_app or gradle
+    version_name: options[:version_name],
+    latest: options[:latest]
+  )
+end
